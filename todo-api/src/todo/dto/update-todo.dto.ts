@@ -1,5 +1,14 @@
+// =================================================================
+// FILE: src/todo/dto/update-todo.dto.ts
+// =================================================================
+import { IsString, IsOptional, IsBoolean } from 'class-validator';
+
 export class UpdateTodoDto {
-  readonly title: string;
-  readonly description: string;
-  readonly completed: boolean;
+  @IsString()
+  @IsOptional()
+  title?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  isCompleted?: boolean;
 }

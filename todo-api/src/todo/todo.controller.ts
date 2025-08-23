@@ -1,3 +1,6 @@
+// =================================================================
+// FILE: src/todo/todo.controller.ts
+// =================================================================
 import {
   Controller,
   Get,
@@ -5,9 +8,8 @@ import {
   Body,
   Param,
   Delete,
-  Patch,
-  HttpCode,
-  HttpStatus,
+  Put,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { TodoService } from './todo.service';
 import { CreateTodoDto } from './dto/create-todo.dto';
@@ -18,7 +20,6 @@ export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   create(@Body() createTodoDto: CreateTodoDto) {
     return this.todoService.create(createTodoDto);
   }
@@ -29,18 +30,20 @@ export class TodoController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.todoService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTodoDto: UpdateTodoDto) {
+  @Put(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateTodoDto: UpdateTodoDto,
+  ) {
     return this.todoService.update(id, updateTodoDto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.OK)
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.todoService.remove(id);
   }
 }

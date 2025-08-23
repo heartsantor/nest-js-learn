@@ -1,59 +1,53 @@
+// =================================================================
+// FILE: src/todo/todo.service.ts
+// This version uses the repository correctly and expects a 'number' for the ID.
+// =================================================================
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
-import { DatabaseService } from '../database/database.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
-import { Todo } from './interfaces/todo.interface';
+import { Todo } from './entities/todo.entity';
 
 @Injectable()
 export class TodoService {
-  constructor(private readonly databaseService: DatabaseService) {}
+  constructor(
+    @InjectRepository(Todo)
+    private readonly todoRepository: Repository<Todo>,
+  ) {}
 
-  async findAll(): Promise<Todo[]> {
-    return this.databaseService.readDb();
+  async create(createTodoDto: CreateTodoDto): Promise<Todo> {
+    // Use the repository to create an entity instance
+    const newTodo = this.todoRepository.create(createTodoDto);
+    return this.todoRepository.save(newTodo);
   }
 
-  async findOne(id: string): Promise<Todo> {
-    const todos = await this.databaseService.readDb();
-    const todo = todos.find((t) => t.id === id);
+  async findAll(): Promise<Todo[]> {
+    return this.todoRepository.find();
+  }
+
+  // Expects 'id' to be a number, which matches the controller
+  async findOne(id: number): Promise<Todo> {
+    const todo = await this.todoRepository.findOne({ where: { id } });
     if (!todo) {
-      throw new NotFoundException(`Todo with ID "${id}" not found.`);
+      throw new NotFoundException(`Todo with ID #${id} not found`);
     }
     return todo;
   }
 
-  async create(createTodoDto: CreateTodoDto): Promise<Todo> {
-    const todos = await this.databaseService.readDb();
-    const newTodo: Todo = {
-      id: uuidv4(),
-      ...createTodoDto,
-      completed: false,
-    };
-    todos.push(newTodo);
-    await this.databaseService.writeDb(todos);
-    return newTodo;
+  // Expects 'id' to be a number
+  async update(id: number, updateTodoDto: UpdateTodoDto): Promise<Todo> {
+    const todo = await this.findOne(id); // Reuses findOne to handle not found case
+    Object.assign(todo, updateTodoDto);
+    return this.todoRepository.save(todo);
   }
 
-  async update(id: string, updateTodoDto: UpdateTodoDto): Promise<Todo> {
-    const todos = await this.databaseService.readDb();
-    const todoIndex = todos.findIndex((t) => t.id === id);
-    if (todoIndex === -1) {
-      throw new NotFoundException(`Todo with ID "${id}" not found.`);
+  // Expects 'id' to be a number
+  async remove(id: number): Promise<{ deleted: boolean; id: number }> {
+    const result = await this.todoRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Todo with ID #${id} not found`);
     }
-    const updatedTodo = { ...todos[todoIndex], ...updateTodoDto };
-    todos[todoIndex] = updatedTodo;
-    await this.databaseService.writeDb(todos);
-    return updatedTodo;
-  }
-
-  async remove(id: string): Promise<{ message: string }> {
-    let todos = await this.databaseService.readDb();
-    const initialLength = todos.length;
-    todos = todos.filter((t) => t.id !== id);
-    if (todos.length === initialLength) {
-      throw new NotFoundException(`Todo with ID "${id}" not found.`);
-    }
-    await this.databaseService.writeDb(todos);
-    return { message: `Todo with ID "${id}" successfully deleted.` };
+    return { deleted: true, id };
   }
 }
