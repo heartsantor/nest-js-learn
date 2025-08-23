@@ -10,6 +10,7 @@ import {
   Delete,
   Put,
   ParseIntPipe,
+  Patch,
 } from '@nestjs/common';
 import { TodoService } from './todo.service';
 import { CreateTodoDto } from './dto/create-todo.dto';
@@ -36,6 +37,14 @@ export class TodoController {
 
   @Put(':id')
   update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateTodoDto: UpdateTodoDto,
+  ) {
+    return this.todoService.update(id, updateTodoDto);
+  }
+
+  @Patch(':id')
+  patch(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateTodoDto: UpdateTodoDto,
   ) {

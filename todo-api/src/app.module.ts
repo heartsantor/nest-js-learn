@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TodoModule } from './todo/todo.module';
 import { Todo } from './todo/entities/todo.entity';
+import { CategoryModule } from './category/category.module';
+import { Category } from './category/entities/category.entity';
 
 @Module({
   imports: [
@@ -20,11 +22,12 @@ import { Todo } from './todo/entities/todo.entity';
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        entities: [Todo],
+        entities: [Todo, Category],
         synchronize: configService.get<string>('NODE_ENV') !== 'production',
       }),
     }),
     TodoModule,
+    CategoryModule,
   ],
   controllers: [],
   providers: [],
