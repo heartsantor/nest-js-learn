@@ -1,0 +1,20 @@
+# --- Stage 1: Builder ---
+FROM node:24-alpine3.21 AS builder
+WORKDIR /usr/src/app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+
+# --- Stage 2: Runner ---
+FROM node:24-alpine3.21
+ENV NODE_ENV=production
+WORKDIR /usr/src/app
+COPY package*.json ./
+RUN npm install --production
+# Copy only the built app from the builder stage
+COPY --from=builder /usr/src/app/dist ./dist
+
+# Command to run the compiled app
+CMD ["node", "dist/main"]

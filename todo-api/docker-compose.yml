@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # --- Development Service ---
+  api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: nest_api_dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    # Point to the development environment file
+    env_file:
+      - .env.development
+
+  # --- Production Service ---
+  api-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: nest_api_prod
+    ports:
+      - "3001:3000"
+    # Point to the production environment file
+    env_file:
+      - .env.production
